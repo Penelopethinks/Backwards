@@ -60,6 +60,10 @@ textarea::placeholder{color:#706582}
 .actions button:hover{border-color:#bd79ff;background:#3a2855}
 .status{text-align:center;font-size:12px;color:#9b8db1;margin-top:20px;min-height:18px}
 
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 24px;padding:6px;border:1px solid #493966;border-radius:13px;background:#090817}
+.app-tab{padding:14px 8px;border:1px solid transparent;border-radius:9px;background:transparent;color:#a99cbd;font:700 11px 'Space Grotesk',sans-serif;letter-spacing:2px;cursor:pointer;transition:.25s}
+.app-tab.active{color:#fff;background:linear-gradient(100deg,#9333ea,#176ee8);border-color:#b98aff;box-shadow:0 0 20px #a855f744}
+.panel-hidden{display:none!important}
 .voice-card{margin:0 0 30px;padding:24px;border:1px solid #ff36c977;border-radius:18px;background:radial-gradient(circle at 0% 0%,#ff36c91c,transparent 50%),linear-gradient(135deg,#1c102d,#11172b);box-shadow:0 0 25px #ff36c915}
 .voice-kicker{font-size:10px;letter-spacing:3px;color:#ff83dc;font-weight:bold}
 .voice-title{font:800 20px Orbitron,sans-serif;letter-spacing:1px;margin:13px 0 8px}
@@ -100,7 +104,11 @@ textarea::placeholder{color:#706582}
 <div class="daily-date" id="dailyDate"></div>
 </section>
 
-<section class="voice-card">
+<div class="mode-switch" aria-label="Choose input mode">
+<button class="app-tab" id="textTab" onclick="setAppMode('text')">TEXT MODE</button>
+<button class="app-tab active" id="speechTab" onclick="setAppMode('speech')">SPEECH MODE</button>
+</div>
+<section class="voice-card" id="speechPanel">
   <div class="voice-kicker">✦ NEW · VOICE REVERSAL ✦</div>
   <h2 class="voice-title">SPEAK IT. FLIP IT.</h2>
   <p class="voice-description">Tap the microphone and say a word. Backwards! will turn your speech into text, reverse it, and read it aloud.</p>
@@ -114,7 +122,7 @@ textarea::placeholder{color:#706582}
   <button class="voice-speak" onclick="speakVoice()">▶ SAY THIS ALOUD</button>
   <div class="voice-note" id="voiceNote">Microphone access is needed. Speech recognition availability depends on your browser.</div>
 </section>
-\n<div class="section-heading">THE REVERSAL MACHINE</div>
+\n</section>\n<section id="textPanel" class="panel-hidden">\n<div class="section-heading">THE REVERSAL MACHINE</div>
 <div class="modes">
 <button class="mode active" id="backwardMode" onclick="setMode('backward')">→ FORWARD TO BACKWARD</button>
 <button class="mode" id="forwardMode" onclick="setMode('forward')">← BACKWARD TO FORWARD</button>
@@ -131,7 +139,7 @@ textarea::placeholder{color:#706582}
 <button onclick="copyResult()">▣ COPY</button>
 <button onclick="clearAll()">↺ CLEAR</button>
 </div>
-<div class="status" id="status">START TYPING TO REVERSE YOUR TEXT.</div>
+<div class="status" id="status">START TYPING TO REVERSE YOUR TEXT.</div>\n</section>
 <div class="footer">BACKWARDS! · EST. 2026</div>
 </main>
 <script>
