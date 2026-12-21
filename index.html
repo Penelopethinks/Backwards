@@ -122,7 +122,10 @@ textarea::placeholder{color:#706582}
   <button class="voice-speak" onclick="speakVoice()">▶ SAY THIS ALOUD</button>
   <div class="voice-note" id="voiceNote">Microphone access is needed. Speech recognition availability depends on your browser.</div>
 </section>
-\n</section>\n<section id="textPanel" class="panel-hidden">\n<div class="section-heading">THE REVERSAL MACHINE</div>
+
+</section>
+<section id="textPanel" class="panel-hidden">
+<div class="section-heading">THE REVERSAL MACHINE</div>
 <div class="modes">
 <button class="mode active" id="backwardMode" onclick="setMode('backward')">→ FORWARD TO BACKWARD</button>
 <button class="mode" id="forwardMode" onclick="setMode('forward')">← BACKWARD TO FORWARD</button>
@@ -139,7 +142,8 @@ textarea::placeholder{color:#706582}
 <button onclick="copyResult()">▣ COPY</button>
 <button onclick="clearAll()">↺ CLEAR</button>
 </div>
-<div class="status" id="status">START TYPING TO REVERSE YOUR TEXT.</div>\n</section>
+<div class="status" id="status">START TYPING TO REVERSE YOUR TEXT.</div>
+</section>
 <div class="footer">BACKWARDS! · EST. 2026</div>
 </main>
 <script>
@@ -165,6 +169,12 @@ const dailyWords=[
 ];
 function reverseString(text){return Array.from(text).reverse().join("");}
 
+function setAppMode(next){
+document.getElementById("speechPanel").classList.toggle("panel-hidden",next!=="speech");
+document.getElementById("textPanel").classList.toggle("panel-hidden",next!=="text");
+document.getElementById("speechTab").classList.toggle("active",next==="speech");
+document.getElementById("textTab").classList.toggle("active",next==="text");
+}
 function setVoiceView(view){
 voiceView=view;
 document.getElementById("showReversed").classList.toggle("active",view==="reversed");
