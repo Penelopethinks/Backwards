@@ -59,6 +59,20 @@ textarea::placeholder{color:#706582}
 .actions button{padding:14px 5px;border:1px solid #51416b;border-radius:10px;background:#251c3a;color:#e8dafa;font-family:inherit;font-weight:bold;cursor:pointer;transition:.2s}
 .actions button:hover{border-color:#bd79ff;background:#3a2855}
 .status{text-align:center;font-size:12px;color:#9b8db1;margin-top:20px;min-height:18px}
+
+.voice-card{margin:0 0 30px;padding:24px;border:1px solid #ff36c977;border-radius:18px;background:radial-gradient(circle at 0% 0%,#ff36c91c,transparent 50%),linear-gradient(135deg,#1c102d,#11172b);box-shadow:0 0 25px #ff36c915}
+.voice-kicker{font-size:10px;letter-spacing:3px;color:#ff83dc;font-weight:bold}
+.voice-title{font:800 20px Orbitron,sans-serif;letter-spacing:1px;margin:13px 0 8px}
+.voice-description{color:#a99cbd;font-size:13px;line-height:1.6;margin:0 0 18px}
+.mic-button,.voice-speak{width:100%;padding:15px;border:1px solid #ffc0f0;border-radius:11px;color:white;background:linear-gradient(100deg,#a42fe7,#e52cae);font:800 11px Orbitron,sans-serif;letter-spacing:2px;cursor:pointer;box-shadow:0 0 22px #d43cce33}
+.mic-button.recording{background:linear-gradient(100deg,#176ee8,#a42fe7);animation:welcomeGlow 1s ease-in-out infinite alternate}
+.voice-heard{margin:14px 0;padding:13px;border:1px solid #59436e;border-radius:10px;background:#090817;color:#cfc2e2;min-height:48px;overflow-wrap:anywhere}
+.voice-switch{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0 10px}
+.voice-choice{padding:12px;border:1px solid #55416e;border-radius:9px;background:#211832;color:#cbb9e8;font-weight:bold;font-size:10px;cursor:pointer}
+.voice-choice.active{background:linear-gradient(100deg,#176ee8,#a855f7);border-color:#9ddfff;color:white}
+.voice-result{min-height:60px;padding:16px;border-radius:10px;background:#090817;border:1px solid #28dfff66;color:#fff;font-size:20px;overflow-wrap:anywhere}
+.voice-note{margin-top:12px;color:#8f83a5;font-size:11px;line-height:1.5;text-align:center}
+.voice-speak{margin-top:12px;background:linear-gradient(100deg,#176ee8,#a42fe7)}
 .footer{text-align:center;font-size:9px;letter-spacing:4px;color:#746787;margin-top:30px}
 @media(max-width:500px){.app{padding:19px}.modes{gap:7px}.mode{font-size:9px}.actions{gap:6px}.actions button{font-size:11px}}
 </style>
@@ -85,7 +99,22 @@ textarea::placeholder{color:#706582}
 <div class="daily-meaning" id="dailyMeaning">Something that is difficult to explain or understand.</div>
 <div class="daily-date" id="dailyDate"></div>
 </section>
-<div class="section-heading">THE REVERSAL MACHINE</div>
+
+<section class="voice-card">
+  <div class="voice-kicker">✦ NEW · VOICE REVERSAL ✦</div>
+  <h2 class="voice-title">SPEAK IT. FLIP IT.</h2>
+  <p class="voice-description">Tap the microphone and say a word. Backwards! will turn your speech into text, reverse it, and read it aloud.</p>
+  <button class="mic-button" id="micButton" onclick="toggleRecording()">🎙 START RECORDING</button>
+  <div class="voice-heard" id="voiceHeard">Your spoken word will appear here...</div>
+  <div class="voice-switch">
+    <button class="voice-choice active" id="showReversed" onclick="setVoiceView('reversed')">BACKWARDS</button>
+    <button class="voice-choice" id="showOriginal" onclick="setVoiceView('original')">ORIGINAL</button>
+  </div>
+  <div class="voice-result" id="voiceResult">Your reversed word will appear here.</div>
+  <button class="voice-speak" onclick="speakVoice()">▶ SAY THIS ALOUD</button>
+  <div class="voice-note" id="voiceNote">Microphone access is needed. Speech recognition availability depends on your browser.</div>
+</section>
+\n<div class="section-heading">THE REVERSAL MACHINE</div>
 <div class="modes">
 <button class="mode active" id="backwardMode" onclick="setMode('backward')">→ FORWARD TO BACKWARD</button>
 <button class="mode" id="forwardMode" onclick="setMode('forward')">← BACKWARD TO FORWARD</button>
@@ -108,6 +137,9 @@ textarea::placeholder{color:#706582}
 <script>
 let mode="backward";
 let result="";
+let recognition=null;
+let spokenOriginal="";
+let voiceView="reversed";
 const dailyWords=[
 {word:"Adventure",meaning:"An exciting experience or journey."},
 {word:"Mystery",meaning:"Something that is difficult to explain or understand."},
@@ -124,6 +156,81 @@ const dailyWords=[
 {word:"Surprise",meaning:"Something unexpected."}
 ];
 function reverseString(text){return Array.from(text).reverse().join("");}
+
+function setVoiceView(view){
+voiceView=view;
+document.getElementById("showReversed").classList.toggle("active",view==="reversed");
+document.getElementById("showOriginal").classList.toggle("active",view==="original");
+renderVoiceResult();
+}
+function renderVoiceResult(){
+const value=voiceView==="original"?spokenOriginal:reverseString(spokenOriginal);
+document.getElementById("voiceResult").textContent=value||(voiceView==="original"?"Your original word will appear here.":"Your reversed word will appear here.");
+}
+function speakVoice(){
+const value=voiceView==="original"?spokenOriginal:reverseString(spokenOriginal);
+if(!value){document.getElementById("voiceNote").textContent="Record a word first.";return;}
+if(!("speechSynthesis" in window)){document.getElementById("voiceNote").textContent="Speech playback is unavailable in this browser.";return;}
+speechSynthesis.cancel();
+const utterance=new SpeechSynthesisUtterance(value);
+utterance.rate=.85;
+speechSynthesis.speak(utterance);
+}
+function toggleRecording(){
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SpeechRecognition){
+document.getElementById("voiceNote").textContent="Voice recognition is not supported in this browser. Try a recent version of Chrome.";
+return;
+}
+if(recognition){
+recognition.stop();
+return;
+}
+recognition=new SpeechRecognition();
+recognition.lang=navigator.language||"en-US";
+recognition.continuous=false;
+recognition.interimResults=true;
+document.getElementById("micButton").textContent="■ STOP RECORDING";
+document.getElementById("micButton").classList.add("recording");
+document.getElementById("voiceNote").textContent="Listening... Say your word clearly.";
+recognition.onresult=function(event){
+let finalText="";
+let interimText="";
+for(let i=event.resultIndex;i<event.results.length;i++){
+if(event.results[i].isFinal)finalText+=event.results[i][0].transcript;
+else interimText+=event.results[i][0].transcript;
+}
+const current=(finalText||interimText).trim();
+if(current){
+document.getElementById("voiceHeard").textContent=current;
+if(finalText){
+spokenOriginal=finalText.trim();
+setVoiceView("reversed");
+document.getElementById("voiceNote").textContent="Word captured! Playing the reversed version.";
+if("speechSynthesis" in window){
+speechSynthesis.cancel();
+const utterance=new SpeechSynthesisUtterance(reverseString(spokenOriginal));
+utterance.rate=.85;
+speechSynthesis.speak(utterance);
+}
+}
+}
+};
+recognition.onerror=function(event){
+document.getElementById("voiceNote").textContent=event.error==="not-allowed"?"Microphone permission was blocked. Allow microphone access in your browser settings.":"Could not recognize that. Please try recording again.";
+};
+recognition.onend=function(){
+recognition=null;
+document.getElementById("micButton").textContent="🎙 START RECORDING";
+document.getElementById("micButton").classList.remove("recording");
+};
+try{recognition.start();}catch(error){
+recognition=null;
+document.getElementById("micButton").textContent="🎙 START RECORDING";
+document.getElementById("micButton").classList.remove("recording");
+document.getElementById("voiceNote").textContent="Please wait a moment and try again.";
+}
+}
 function loadDailyWord(){
 const now=new Date();
 const start=new Date(now.getFullYear(),0,0);
